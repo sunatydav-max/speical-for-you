@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Will you be mine? 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff0f6;
+    --bg2:#ffdbe6;
+    --accent:#ff4d7e;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Poppins",system-ui,Arial;
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    color:#111827;
+  }
+
+  .card{
+    width:100%;
+    max-width:760px;
+    background:rgba(255,255,255,0.85);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 12px 40px rgba(17,24,39,0.12);
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .title{
+    font-size:28px;
+    font-weight:700;
+    color:var(--accent);
+    margin:0 0 8px;
+  }
+  .subtitle{
+    margin:0 0 18px;color:var(--muted);
+  }
+
+  .form-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  input[name="name"]{
+    padding:10px 14px;
+    border-radius:10px;
+    border:1px solid rgba(0,0,0,0.08);
+    font-size:16px;
+    width:220px;
+  }
+  button.btn{
+    background:var(--accent);
+    color:white;
+    border:0;
+    padding:10px 16px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(255,77,126,0.18);
+  }
+  button.ghost{
+    background:transparent;
+    border:1px solid rgba(17,24,39,0.06);
+    color:var(--muted);
+  }
+
+  .proposal-area{
+    margin-top:12px;
+    min-height:140px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px;
+  }
+
+  .message-box{
+    background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+    border-radius:12px;
+    padding:18px;
+    max-width:640px;
+    width:100%;
+    border:1px solid rgba(0,0,0,0.03);
+    box-shadow:0 6px 18px rgba(2,6,23,0.06);
+  }
+  .typed{
+    font-size:20px;
+    color:#111827;
+    line-height:1.5;
+    min-height:72px;
+  }
+
+  .choices{
+    margin-top:16px;
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .heart {
+    position:absolute;
+    font-size:22px;
+    opacity:0.9;
+    transform:translateY(0);
+    animation:floatUp 5s linear infinite;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) scale(1); opacity:0}
+    10%{opacity:1}
+    100%{transform:translateY(-420px) scale(1.4); opacity:0}
+  }
+
+  /* Confetti pieces */
+  .confetti{
+    position:absolute;
+    width:10px;height:14px;
+    background:var(--accent);
+    opacity:0.95;
+    transform:rotate(20deg);
+    pointer-events:none;
+    will-change:transform,opacity;
+  }
+
+  /* small responsive tweaks */
+  @media (max-width:520px){
+    .title{font-size:22px}
+    input[name="name"]{width:160px}
+    .typed{font-size:18px}
+  }
+
+  /* subtle footer */
+  .note{margin-top:14px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h1 class="title">A small question… 💌</h1>
+  <p class="subtitle">Make this special — put her name and press "Yes".</p>
+
+  <div class="form-row">
+    <input type="text" name="name" id="nameInput" placeholder="Enter her name " value="" />
+    <button class="btn" id="startBtn">Yes</button>
+    <button class="ghost" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="proposal-area">
+    <div class="message-box">
+      <div class="typed" id="typedArea">Click <strong>Yes</strong> to begin...</div>
+
+      <div class="choices" id="choices" style="display:none;">
+        <button class="btn" id="acceptBtn">Yes — I will ❤️</button>
+        <button class="btn" id="maybeBtn" style="background:#ffb3c7">Maybe</button>
+        <button class="ghost" id="declineBtn">Sorry…</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">Tip: Use Live Server or open file in browser. For audio add an MP3 file & play on accept.</div>
+</div>
+
+<script>
+  // Typewriter function
+  function typeWrite(element, text, speed=35, cb){
+    element.innerHTML = "";
+    let i=0;
+    const t = setInterval(()=>{
+      element.innerHTML = text.slice(0,i) + (i%2 ? "|" : ""); // blinking cursor
+      i++;
+      if(i > text.length){
+        clearInterval(t);
+        element.innerHTML = text; // final text
+        if(cb) cb();
+      }
+    }, speed);
+  }
+
+  // Proposal template
+  function buildProposal(name){
+    // two-line emotional proposal
+    return `Dear ${name},<br><br>` +
+           `Mohabat hona na ho ye alag baat hai par tari chaahat ne hame apne dil sa mila diya ` +
+           `Do you love me 💗`;
+  }
+
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const typedArea = document.getElementById('typedArea');
+  const nameInput = document.getElementById('nameInput');
+  const choices = document.getElementById('choices');
+  const acceptBtn = document.getElementById('acceptBtn');
+  const maybeBtn = document.getElementById('maybeBtn');
+  const declineBtn = document.getElementById('declineBtn');
+  const card = document.getElementById('card');
+
+  startBtn.addEventListener('click', ()=>{
+    const name = nameInput.value.trim() || "entered name";
+    // disable input while animating
+    startBtn.disabled = true;
+    nameInput.disabled = true;
+
+    typeWrite(typedArea, "Preparing something special...", 30, ()=>{
+      setTimeout(()=>{
+        const proposal = buildProposal(name);
+        typeWrite(typedArea, proposal, 40, ()=>{
+          // show choices after typing done
+          choices.style.display = "flex";
+          startBtn.disabled = false;
+        });
+      }, 600);
+    });
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    typedArea.innerHTML = 'Click <strong>Propose</strong> to begin...';
+    choices.style.display = 'none';
+    nameInput.disabled = false;
+    // remove hearts/confetti
+    document.querySelectorAll('.heart, .confetti').forEach(n=>n.remove());
+  });
+
+  // Create floating hearts
+  function spawnHeart(x){
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.style.left = (x || (window.innerWidth/2 - 20)) + 'px';
+    heart.style.bottom = Math.random()*20 + 'px';
+    heart.style.color = ['#ff4d7e','#ffd1e0','#ff7aa2'][Math.floor(Math.random()*3)];
+    heart.style.fontSize = (18 + Math.random()*24) + 'px';
+    heart.innerHTML = "❤";
+    heart.style.opacity = 0;
+    card.appendChild(heart);
+    // remove after animation duration
+    setTimeout(()=> heart.remove(), 7000);
+  }
+
+  // Confetti animation (simple)
+  function spawnConfetti(){
+    const count = 30;
+    for(let i=0;i<count;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = (50 + Math.random()*80) + '%';
+      c.style.top = (10 + Math.random()*20) + '%';
+      c.style.background = ['#ff4d7e','#ffd1e0','#ffb3c7','#fff5f8'][Math.floor(Math.random()*4)];
+      c.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+      c.style.opacity = 1;
+      card.appendChild(c);
+
+      // animate using JS
+      const vx = (Math.random()-0.5)*6;
+      const vy = 2 + Math.random()*6;
+      let rot = Math.random()*360;
+      let life = 0;
+      const id = setInterval(()=>{
+        life++;
+        const top = parseFloat(c.style.top);
+        c.style.top = (top + vy*0.8) + '%';
+        c.style.left = (parseFloat(c.style.left) + vx*0.2) + '%';
+        rot += 10;
+        c.style.transform = `rotate(${rot}deg)`;
+        c.style.opacity = Math.max(0, 1 - life/60);
+        if(life > 80){
+          clearInterval(id);
+          c.remove();
+        }
+      }, 30);
+    }
+  }
+
+  acceptBtn.addEventListener('click', ()=>{
+    // celebration: hearts + confetti
+    choices.style.display = 'none';
+    typeWrite(typedArea, " 💖Sorry But you relly desever better💖 .", 35);
+    // spawn a bunch of hearts around
+    for(let i=0;i<14;i++){
+      setTimeout(()=> spawnHeart(80 + Math.random()*600), i*120);
+    }
+    // confetti
+    setTimeout(spawnConfetti, 350);
+    // optional: play audio if user added (not auto-provided)
+  });
+
+  maybeBtn.addEventListener('click', ()=>{
+    choices.style.display='none';
+    typeWrite(typedArea, "She needs some time. That's okay — hope will stay. 🌱", 35);
+    // gentle single heart
+    setTimeout(()=> spawnHeart(window.innerWidth/2 - 40), 600);
+  });
+
+  declineBtn.addEventListener('click', ()=>{
+    choices.style.display='none';
+    typeWrite(typedArea, "I know you hate SORRY for everything but I always love my sweetheart I know mara koi hak nhi hai but ma fir bhi jatyu ga", 35);
+  });
+
+  // Small UX: press Enter to trigger propose
+  nameInput.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') startBtn.click();
+  });
+
+</script>
+</body>
+</html>
+
+
